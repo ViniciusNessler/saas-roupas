@@ -49,6 +49,9 @@ npm run dev                          # http://localhost:5173
 
 Para trocar de banco, mude `DB_ADAPTER` e reinicie o backend. Nenhuma outra linha muda.
 
+Atalho para demonstração, com as dependências já instaladas: `bash backend/scripts/tela.sh mysql` (ou `clickhouse`)
+sobe só esse banco, o backend e a tela; rodar de novo com o outro nome troca o banco, e `parar` desliga tudo.
+
 Telas: Dashboard, Lojas, Vendedores, Produtos, Estoque, Vendas, Relatórios e Benchmark.
 
 ## O estudo

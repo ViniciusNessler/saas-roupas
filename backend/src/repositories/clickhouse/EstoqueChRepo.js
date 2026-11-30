@@ -6,7 +6,9 @@ class EstoqueChRepo extends BaseRepository {
 
   async findAll() {
     const result = await this.client.query({
-      query: `SELECT e.id, e.produto_id, e.loja_id, e.quantidade, e.data_atualizacao,
+      // aliases explícitos: com JOIN, o ClickHouse devolveria as chaves como "e.id", "e.produto_id"...
+      query: `SELECT e.id AS id, e.produto_id AS produto_id, e.loja_id AS loja_id, e.quantidade AS quantidade,
+                     e.data_atualizacao AS data_atualizacao,
                      p.nome as produto_nome, l.nome as loja_nome
               FROM estoque e
               LEFT JOIN produtos p ON e.produto_id = p.id

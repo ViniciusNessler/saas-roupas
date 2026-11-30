@@ -31,7 +31,12 @@ class VendaMysqlRepo extends BaseRepository {
     // data_venda só é alterada quando informada (mesma semântica da versão ClickHouse).
     const sets = ['loja_id=?', 'vendedor_id=?', 'produto_id=?', 'quantidade=?', 'valor_unitario=?', 'valor_total=?'];
     const params = [loja_id, vendedor_id, produto_id, quantidade, valor_unitario, valor_total];
-    if (data.data_venda) { sets.push('data_venda=?'); params.push(data.data_venda); }
+    // A tela devolve a data como veio da API (ISO, ex.: 2026-06-15T03:00:00.000Z), que o MySQL recusa.
+    // Convertida para Date, o mysql2 grava no mesmo fuso em que leu. "yyyy-MM-dd" (campo de data) vai como está.
+    if (data.data_venda) {
+      const d = String(data.data_venda);
+      sets.push('data_venda=?'); params.push(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d : new Date(d));
+    }
     await getMysqlPool().query(`UPDATE vendas SET ${sets.join(',')} WHERE id=?`, [...params, id]);
     return { id, loja_id, vendedor_id, produto_id, quantidade, valor_unitario, valor_total, data_venda: data.data_venda };
   }

@@ -4,7 +4,9 @@ import { vendas as api, lojas as lojasApi, vendedores as vendedoresApi, produtos
 
 const columns = [
   { key: 'id',             label: 'ID' },
-  { key: 'data_venda',     label: 'Data', render: v => v.data_venda ? new Date(v.data_venda).toLocaleDateString('pt-BR') : '-' },
+  // Mostra a data como o banco guardou (yyyy-MM-dd → dd/MM/yyyy), sem conversão de fuso pelo navegador;
+  // assim a mesma venda aparece com a mesma data nos dois bancos.
+  { key: 'data_venda',     label: 'Data', render: v => v.data_venda ? String(v.data_venda).slice(0, 10).split('-').reverse().join('/') : '-' },
   { key: 'loja_nome',      label: 'Loja' },
   { key: 'vendedor_nome',  label: 'Vendedor' },
   { key: 'produto_nome',   label: 'Produto' },

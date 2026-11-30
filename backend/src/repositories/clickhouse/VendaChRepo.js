@@ -3,6 +3,14 @@ const BaseRepository = require('../interface/BaseRepository');
 
 const r2 = n => Math.round(Number(n) * 100) / 100;
 const fmtDateTime = d => new Date(d).toISOString().replace('T', ' ').substring(0, 19);
+// Data vinda da tela na edição: "yyyy-MM-dd" (campo de data) ou o próprio valor devolvido pelo banco
+// ("yyyy-MM-dd HH:mm:ss"). Usa o texto como está, sem passar por Date, para não deslocar o fuso.
+const dataDaTela = d => {
+  const s = String(d);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s} 00:00:00`;
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return s;
+  return fmtDateTime(d);
+};
 
 // Colunas que podem ser alteradas. data_venda fica de fora porque faz parte do ORDER BY.
 const SET_VENDA = `loja_id = {loja_id:UInt32}, vendedor_id = {vendedor_id:UInt32}, produto_id = {produto_id:UInt32},
@@ -30,8 +38,10 @@ class VendaChRepo extends BaseRepository {
 
   async findAll() {
     const result = await this.client.query({
-      query: `SELECT v.id, v.loja_id, v.vendedor_id, v.produto_id, v.quantidade,
-                     v.valor_unitario, v.valor_total, v.data_venda,
+      // aliases explícitos: com JOIN, o ClickHouse devolveria as chaves como "v.id", "v.loja_id"...
+      query: `SELECT v.id AS id, v.loja_id AS loja_id, v.vendedor_id AS vendedor_id, v.produto_id AS produto_id,
+                     v.quantidade AS quantidade, v.valor_unitario AS valor_unitario, v.valor_total AS valor_total,
+                     v.data_venda AS data_venda,
                      l.nome as loja_nome, ve.nome as vendedor_nome, p.nome as produto_nome
               FROM vendas v
               LEFT JOIN lojas l ON v.loja_id = l.id
@@ -77,7 +87,7 @@ class VendaChRepo extends BaseRepository {
     // mudou a data? como ela está na chave de ordenação, a linha é apagada e inserida de novo
     if (data.data_venda) {
       const atual = await this.findById(id);
-      const novaData = fmtDateTime(data.data_venda);
+      const novaData = dataDaTela(data.data_venda);
       if (atual && atual.data_venda !== novaData) {
         await this.client.command({ query: 'ALTER TABLE vendas DELETE WHERE id = {id:UInt32}', query_params: { id: row.id }, clickhouse_settings: { mutations_sync: 1 } });
         await this.client.insert({ table: 'vendas', values: [{ ...row, data_venda: novaData }], format: 'JSONEachRow' });

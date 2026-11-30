@@ -6,7 +6,8 @@ class VendedorChRepo extends BaseRepository {
 
   async findAll() {
     const result = await this.client.query({
-      query: `SELECT v.id, v.nome, v.cargo, v.loja_id, l.nome as loja_nome
+      // aliases explícitos: com JOIN, o ClickHouse devolveria as chaves como "v.id", "v.nome"...
+      query: `SELECT v.id AS id, v.nome AS nome, v.cargo AS cargo, v.loja_id AS loja_id, l.nome as loja_nome
               FROM vendedores v LEFT JOIN lojas l ON v.loja_id = l.id ORDER BY v.id`,
       format: 'JSONEachRow',
     });
