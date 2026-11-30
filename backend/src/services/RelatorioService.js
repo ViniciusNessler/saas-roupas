@@ -6,8 +6,15 @@ async function executar(slug) {
   return withBenchmark(process.env.RELATORIO_OP || 'relatorio', slug, () => RelatorioRepo.executar(slug));
 }
 
+// A tela lista só os seis relatórios do estudo, na ordem do artigo. Os seis da primeira versão
+// continuam nos repositórios (e acessíveis pela API) apenas como histórico das coletas anteriores.
+const RELATORIOS_DO_ESTUDO = [
+  'faturamento-loja-ultimo-mes', 'vendedores-ticket-trimestre', 'ranking-vendedores-loja',
+  'vendas-faixa-valor', 'produtos-acima-media-categoria', 'produtos-vendedores-distintos-mes',
+];
+
 function listar() {
-  return RelatorioRepo.slugs.map(slug => ({
+  return RELATORIOS_DO_ESTUDO.filter(slug => RelatorioRepo.slugs.includes(slug)).map(slug => ({
     slug,
     nome: slugToNome(slug),
   }));
