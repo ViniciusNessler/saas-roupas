@@ -20,12 +20,12 @@ Como os números do TCC foram gerados e como repetir.
 
 - 4 volumes de vendas: 50 mil, 250 mil, 1 milhão e 5 milhões. Os dados são gerados com semente
   fixa, então os dois bancos recebem exatamente as mesmas linhas.
-- **Relatórios:** 6 dos relatórios da aplicação, escolhidos por cobrirem construções de SQL
+- Relatórios: 6 dos relatórios da aplicação, escolhidos por cobrirem construções de SQL
   diferentes: filtro de período (`faturamento-loja-ultimo-mes`), CTE com HAVING
   (`vendedores-ticket-trimestre`), função de janela (`ranking-vendedores-loja`), agregação condicional
   (`vendas-faixa-valor`), subconsulta (`produtos-acima-media-categoria`) e contagem de distintos
   (`produtos-vendedores-distintos-mes`).
-- **Escritas:** insert, update e delete de uma venda, sempre pela API, como um usuário faria.
+- Escritas: insert, update e delete de uma venda, sempre pela API, como um usuário faria.
 - 3 execuções de aquecimento (descartadas) e 30 medições por operação (`WARM`, `REPS`).
 
 Variantes medidas só no ClickHouse (selecionadas por variável de ambiente no backend):

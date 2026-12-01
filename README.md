@@ -1,4 +1,4 @@
-# SaaS Roupas — MySQL x ClickHouse
+# SaaS Roupas: MySQL x ClickHouse
 
 Protótipo de um sistema de vendas para lojas de roupa, feito para o meu TCC de Engenharia de
 Software (Univille). A ideia é simples: a mesma aplicação roda sobre um banco orientado a linha

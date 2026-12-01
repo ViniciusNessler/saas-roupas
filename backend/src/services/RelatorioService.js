@@ -6,8 +6,8 @@ async function executar(slug) {
   return withBenchmark(process.env.RELATORIO_OP || 'relatorio', slug, () => RelatorioRepo.executar(slug));
 }
 
-// A tela lista só os seis relatórios do estudo, na ordem do artigo. Os seis da primeira versão
-// continuam nos repositórios (e acessíveis pela API) apenas como histórico das coletas anteriores.
+// Os seis relatórios do estudo, na ordem do artigo (a mesma de SLUGS em scripts/run-study.sh).
+// A tela lista nesta ordem.
 const RELATORIOS_DO_ESTUDO = [
   'faturamento-loja-ultimo-mes', 'vendedores-ticket-trimestre', 'ranking-vendedores-loja',
   'vendas-faixa-valor', 'produtos-acima-media-categoria', 'produtos-vendedores-distintos-mes',
@@ -22,12 +22,6 @@ function listar() {
 
 function slugToNome(slug) {
   const nomes = {
-    'faturamento-loja-mes':    'Faturamento por loja e mês',
-    'top-produtos':            'Top 10 produtos mais vendidos',
-    'desempenho-vendedores':   'Desempenho de vendedores por loja',
-    'giro-estoque':            'Giro de estoque por produto e loja',
-    'faturamento-categoria':   'Faturamento por categoria',
-    'evolucao-vendas':         'Evolução de vendas ao longo do tempo',
     'faturamento-loja-ultimo-mes':       'Faturamento por loja no último mês',
     'ranking-vendedores-loja':           'Ranking de vendedores dentro de cada loja',
     'produtos-acima-media-categoria':    'Produtos com receita acima da média da categoria',

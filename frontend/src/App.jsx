@@ -12,14 +12,14 @@ import BenchmarkPage from './pages/BenchmarkPage';
 const DB = import.meta.env.VITE_DB_LABEL || 'mysql';
 
 const links = [
-  { to: '/',           icon: '⊞', label: 'Dashboard'   },
-  { to: '/lojas',      icon: '🏪', label: 'Lojas'       },
-  { to: '/vendedores', icon: '👤', label: 'Vendedores'  },
-  { to: '/produtos',   icon: '👕', label: 'Produtos'    },
-  { to: '/estoque',    icon: '📦', label: 'Estoque'     },
-  { to: '/vendas',     icon: '💰', label: 'Vendas'      },
-  { to: '/relatorios', icon: '📊', label: 'Relatórios'  },
-  { to: '/benchmark',  icon: '⏱', label: 'Benchmark'    },
+  { to: '/',           icon: 'Da', label: 'Dashboard'   },
+  { to: '/lojas',      icon: 'Lo', label: 'Lojas'       },
+  { to: '/vendedores', icon: 'Ve', label: 'Vendedores'  },
+  { to: '/produtos',   icon: 'Pr', label: 'Produtos'    },
+  { to: '/estoque',    icon: 'Es', label: 'Estoque'     },
+  { to: '/vendas',     icon: 'Vn', label: 'Vendas'      },
+  { to: '/relatorios', icon: 'Re', label: 'Relatórios'  },
+  { to: '/benchmark',  icon: 'Be', label: 'Benchmark'    },
 ];
 
 export default function App() {

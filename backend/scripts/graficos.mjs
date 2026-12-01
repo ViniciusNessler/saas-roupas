@@ -14,8 +14,7 @@ const dir = process.argv[2] || 'results';
 const out = path.join(dir, 'graficos');
 fs.mkdirSync(out, { recursive: true });
 
-// Sem o pacote canvas o Vega estima a largura do texto pelo número de caracteres e afasta demais os
-// itens da legenda. Aqui ele usa as larguras da Helvetica (métricas AFM, em milésimos de em).
+// Sem o pacote canvas o Vega erra a largura do texto da legenda; aqui vão as larguras da Helvetica.
 const AFM = {
   ' ': 278, ',': 278, '.': 278, '/': 278, ':': 278, '-': 333, '(': 333, ')': 333,
   a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833,
@@ -44,10 +43,10 @@ const ROTULO_VOLUME = { 50000: '50 mil', 250000: '250 mil', 1000000: '1 mi', 500
 const br = (x, casas) => x.toFixed(casas).replace('.', ',');
 const ms = v => (v >= 1000 ? `${br(v / 1000, 1)} s` : v >= 100 ? `${br(v, 0)} ms` : `${br(v, 1)} ms`);
 
-// paleta do Power BI validada para contraste e daltonismo; o tipo de traço repete a série, para impressão em P&B
+// cores do tema padrão do Power BI; o tipo de traço também muda, para ler impresso em P&B
 const SERIES = ['MySQL', 'ClickHouse com mutation', 'ClickHouse com UPDATE/DELETE leve'];
-const CORES = ['#118DFF', '#E66C37', '#744EC2'];   // tema padrão do Power BI (1ª, 3ª e 6ª cores)
-const TRACOS = [[1, 0], [7, 4], [2, 3]];          // contínua, tracejada e pontilhada: legível em P&B
+const CORES = ['#118DFF', '#E66C37', '#744EC2'];
+const TRACOS = [[1, 0], [7, 4], [2, 3]];          // contínua, tracejada e pontilhada
 const TINTA = '#0b0b0b', TINTA2 = '#52514e', APAGADO = '#898781', GRADE = '#e1e0d9', EIXO = '#c3c2b7';
 
 // ---------- Gráfico 1: escritas ----------

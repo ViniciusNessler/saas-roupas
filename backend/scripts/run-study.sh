@@ -136,7 +136,7 @@ run_combo(){ # $1=adapter  $2=volume
   start_backend
   : > benchmark.jsonl
 
-  # 4) OLAP — cada relatório TOTAL vezes; a 1ª (aquecimento) guarda a saída
+  # 4) OLAP: cada relatório TOTAL vezes; a 1ª (aquecimento) guarda a saída
   for slug in $SLUGS; do
     local code
     code=$(curl -s -o "$RES/out_${ADAPTER}_${VOL}_${slug}.json" -w '%{http_code}' "$API/relatorios/$slug")
@@ -144,7 +144,7 @@ run_combo(){ # $1=adapter  $2=volume
     for ((k = 1; k < TOTAL; k++)); do http GET "$API/relatorios/$slug"; done
   done
 
-  # 5) OLTP — insert (append); update e delete em IDs existentes, determinísticos
+  # 5) OLTP: insert (append); update e delete em IDs existentes, determinísticos
   if [ "$ONLY_REPORTS" != 1 ]; then
   for ((k = 0; k < TOTAL; k++)); do http POST "$API/vendas" "$INS_JSON"; done
   for id in $(ids "$TOTAL" "$maxid" 1001); do http PUT "$API/vendas/$id" "$UPD_JSON"; done
@@ -179,7 +179,7 @@ run_combo(){ # $1=adapter  $2=volume
   cp benchmark.jsonl "$RES/bench_${ADAPTER}_${VOL}.jsonl"
   local errs; errs=$(grep -c '"status":"error"' benchmark.jsonl || true)
   log "OK: $ADAPTER vol=$VOL -> $(wc -l < benchmark.jsonl) medições | falhas HTTP: $FAILS | erros no log: $errs"
-  if [ "$FAILS" != 0 ] || [ "$errs" != 0 ]; then echo -e "\033[1;31m  ATENÇÃO: houve falhas — ver $FALHAS\033[0m"; fi
+  if [ "$FAILS" != 0 ] || [ "$errs" != 0 ]; then echo -e "\033[1;31m  ATENÇÃO: houve falhas, ver $FALHAS\033[0m"; fi
 }
 
 log "Iniciando estudo | volumes: $VOLUMES | reps: $REPS (+${WARM} aquecimento)"

@@ -46,7 +46,7 @@ function FormFields({ form, setForm }) {
         <label>Produto</label>
         <select required value={form.produto_id} onChange={set('produto_id')}>
           <option value="">Selecione...</option>
-          {produtosList.map(p => <option key={p.id} value={p.id}>{p.nome} — R${p.preco}</option>)}
+          {produtosList.map(p => <option key={p.id} value={p.id}>{p.nome} (R$ {p.preco})</option>)}
         </select>
       </div>
       <div className="form-group">

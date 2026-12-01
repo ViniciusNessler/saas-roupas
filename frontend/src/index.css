@@ -29,7 +29,7 @@ h1, h2, h3, .sidebar-logo, .stat-card .value { font-family: 'Manrope', 'Inter', 
 .sidebar nav a:hover { background: var(--sidebar-hover); color: #fff; }
 .sidebar nav a.active { background: var(--sidebar-hover); color: #fff; border-left-color: var(--primary); }
 .sidebar-footer { padding: 14px 20px; font-size: 12px; color: #4a5568; border-top: 1px solid rgba(255,255,255,.05); }
-.sidebar nav a .nav-icon { width: 20px; text-align: center; flex-shrink: 0; font-size: 15px; }
+.sidebar nav a .nav-icon { width: 20px; text-align: center; flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: .5px; }
 .sidebar-footer .nav-icon-only { display: none; }
 
 /* Botão de recolher na borda direita da sidebar */

@@ -161,9 +161,7 @@ function generate(opts = {}) {
     }
   }
 
-  // criado_em (data/hora de cadastro) — passo FINAL: não consome rnd antes das vendas,
-  // então ticket médio e contagens permanecem idênticos. Lojas existem antes da janela,
-  // vendedores são contratados ao redor do início, produtos cadastrados logo no começo.
+  // criado_em fica por último para não mudar a sequência do rnd usada nas vendas.
   const startMs = fimMs - dias * 86400000;
   lojas.forEach(l => { l.criado_em = fmtDate(startMs - ri(60, 540) * 86400000 + 12 * 3600000); });
   vendedores.forEach(v => { v.criado_em = fmtDate(startMs - ri(0, 180) * 86400000 + 9 * 3600000); });

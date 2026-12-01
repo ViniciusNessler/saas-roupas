@@ -1,6 +1,6 @@
 /*
- * Seed de BENCHMARK — dataset realista em escala (mesmos dados nos dois bancos).
- * Volume PARAMETRIZÁVEL para o estudo de escala do TCC 2:
+ * Seed do estudo: mesmos dados nos dois bancos, no volume pedido.
+ * Volume:
  *
  *   node scripts/seedLarge.js            -> 255.000 vendas (referência)
  *   node scripts/seedLarge.js 50000      -> ~50 mil
