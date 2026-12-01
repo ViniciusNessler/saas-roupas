@@ -74,3 +74,6 @@ calcula o ponto de equilíbrio. Com poucas repetições os tempos variam; os nú
 `npm run estudo`.
 
 O protocolo e as decisões de medição estão em [docs/benchmark.md](docs/benchmark.md).
+
+A tag `coleta-final` marca o código exato usado na coleta do artigo (26/11/2026). Depois dela, a `main`
+recebeu só ajustes na tela, nos comentários e na documentação; o que é medido não mudou.
