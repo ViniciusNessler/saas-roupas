@@ -1,0 +1,14 @@
+{
+  "adapter": "mysql",
+  "volume": 50000,
+  "vendas": 51359,
+  "max_id": 51359,
+  "soma_valor_total": "13622959.93",
+  "soma_quantidade": "112846",
+  "primeira_venda": "2024-07-01 09:55:35",
+  "ultima_venda": "2026-06-30 20:57:13",
+  "lojas": 7,
+  "vendedores": 42,
+  "produtos": 300,
+  "estoque": 2100
+}

@@ -1,0 +1,48 @@
+== 1. Dados idênticos nos dois bancos (impressão digital pós-carga) ==
+  50000: IDÊNTICOS (51359 vendas, soma R$ 13622959.93)
+  250000: IDÊNTICOS (251977 vendas, soma R$ 66595144.61)
+  1000000: IDÊNTICOS (1009939 vendas, soma R$ 267318226.98)
+  5000000: IDÊNTICOS (5024705 vendas, soma R$ 1329625522.24)
+
+== 2. Equivalência das saídas dos relatórios (MySQL x ClickHouse) ==
+  50000 faturamento-loja-ultimo-mes: idêntica (7 linhas, mesma ordem)
+  50000 produtos-acima-media-categoria: idêntica (80 linhas, mesma ordem)
+  50000 produtos-vendedores-distintos-mes: idêntica (24 linhas, mesma ordem)
+  50000 ranking-vendedores-loja: idêntica (42 linhas, mesma ordem)
+  50000 vendas-faixa-valor: idêntica (7 linhas, mesma ordem)
+  50000 vendedores-ticket-trimestre: idêntica (18 linhas, mesma ordem)
+  250000 faturamento-loja-ultimo-mes: idêntica (7 linhas, mesma ordem)
+  250000 produtos-acima-media-categoria: idêntica (78 linhas, mesma ordem)
+  250000 produtos-vendedores-distintos-mes: idêntica (24 linhas, mesma ordem)
+  250000 ranking-vendedores-loja: idêntica (42 linhas, mesma ordem)
+  250000 vendas-faixa-valor: idêntica (7 linhas, mesma ordem)
+  250000 vendedores-ticket-trimestre: idêntica (22 linhas, mesma ordem)
+  1000000 faturamento-loja-ultimo-mes: idêntica (7 linhas, mesma ordem)
+  1000000 produtos-acima-media-categoria: idêntica (79 linhas, mesma ordem)
+  1000000 produtos-vendedores-distintos-mes: idêntica (24 linhas, mesma ordem)
+  1000000 ranking-vendedores-loja: idêntica (42 linhas, mesma ordem)
+  1000000 vendas-faixa-valor: idêntica (7 linhas, mesma ordem)
+  1000000 vendedores-ticket-trimestre: idêntica (20 linhas, mesma ordem)
+  5000000 faturamento-loja-ultimo-mes: idêntica (7 linhas, mesma ordem)
+  5000000 produtos-acima-media-categoria: idêntica (80 linhas, mesma ordem)
+  5000000 produtos-vendedores-distintos-mes: idêntica (24 linhas, mesma ordem)
+  5000000 ranking-vendedores-loja: idêntica (42 linhas, mesma ordem)
+  5000000 vendas-faixa-valor: idêntica (7 linhas, mesma ordem)
+  5000000 vendedores-ticket-trimestre: idêntica (21 linhas, mesma ordem)
+
+== 3. Erros registrados nas medições (após o aquecimento) ==
+  nenhum
+
+== 4. Falhas HTTP no run-study.sh ==
+  nenhuma
+
+== 5. Tempo de carga (seed) ==
+volume,db,segundos_seed
+50000,mysql,2.3
+50000,clickhouse,0.8
+250000,clickhouse,2.1
+250000,mysql,9.0
+1000000,mysql,35.5
+1000000,clickhouse,6.7
+5000000,clickhouse,32.7
+5000000,mysql,185.0

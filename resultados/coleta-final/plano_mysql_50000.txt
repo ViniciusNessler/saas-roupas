@@ -1,0 +1,134 @@
+===== faturamento-loja-mes =====
+-> Sort: mes DESC, faturamento DESC
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop inner join  (cost=7031 rows=58491)
+                -> Table scan on l  (cost=0.95 rows=7)
+                -> Index lookup on v using loja_id (loja_id=l.id)  (cost=288 rows=8356)
+
+===== top-produtos =====
+-> Limit: 10 row(s)
+    -> Sort: total_vendido DESC, limit input to 10 row(s) per chunk
+        -> Table scan on <temporary>
+            -> Aggregate using temporary table
+                -> Nested loop inner join  (cost=17637 rows=50303)
+                    -> Table scan on p  (cost=31 rows=300)
+                    -> Index lookup on v using produto_id (produto_id=p.id)  (cost=42 rows=168)
+
+===== desempenho-vendedores =====
+-> Sort: faturamento DESC
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop inner join  (cost=27503 rows=58491)
+                -> Nested loop inner join  (cost=7031 rows=58491)
+                    -> Table scan on l  (cost=0.95 rows=7)
+                    -> Filter: (v.vendedor_id is not null)  (cost=288 rows=8356)
+                        -> Index lookup on v using loja_id (loja_id=l.id)  (cost=288 rows=8356)
+                -> Single-row index lookup on ve using PRIMARY (id=v.vendedor_id)  (cost=0.25 rows=1)
+
+===== giro-estoque =====
+-> Sort: giro DESC
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop left join  (cost=124230 rows=352119)
+                -> Nested loop inner join  (cost=988 rows=2100)
+                    -> Nested loop inner join  (cost=253 rows=2100)
+                        -> Table scan on l  (cost=0.95 rows=7)
+                        -> Filter: (e.produto_id is not null)  (cost=10.3 rows=300)
+                            -> Index lookup on e using loja_id (loja_id=l.id)  (cost=10.3 rows=300)
+                    -> Single-row index lookup on p using PRIMARY (id=e.produto_id)  (cost=0.25 rows=1)
+                -> Filter: (v.loja_id = l.id)  (cost=41.9 rows=168)
+                    -> Index lookup on v using produto_id (produto_id=e.produto_id)  (cost=41.9 rows=168)
+
+===== faturamento-categoria =====
+-> Sort: faturamento DESC
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop inner join  (cost=17637 rows=50303)
+                -> Table scan on p  (cost=31 rows=300)
+                -> Index lookup on v using produto_id (produto_id=p.id)  (cost=42 rows=168)
+
+===== evolucao-vendas =====
+-> Sort: dia
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Table scan on vendas  (cost=5070 rows=50135)
+
+===== faturamento-loja-ultimo-mes =====
+-> Sort: faturamento DESC
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop inner join  (cost=1971 rows=2464)
+                -> Filter: (v.loja_id is not null)  (cost=1109 rows=2464)
+                    -> Index range scan on v using idx_vendas_data_venda over ('2026-06-01 00:00:00' <= data_venda < '2026-07-01 00:00:00'), with index condition: ((v.data_venda >= TIMESTAMP'2026-06-01 00:00:00') and (v.data_venda < TIMESTAMP'2026-07-01 00:00:00'))  (cost=1109 rows=2464)
+                -> Single-row index lookup on l using PRIMARY (id=v.loja_id)  (cost=0.25 rows=1)
+
+===== ranking-vendedores-loja =====
+-> Sort: t.loja, posicao
+    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)
+        -> Temporary table  (cost=0..0 rows=0)
+            -> Window aggregate: rank() OVER (PARTITION BY t.loja ORDER BY t.faturamento desc )   (cost=0 rows=0)
+                -> Sort: t.loja, t.faturamento DESC  (cost=2.6..2.6 rows=0)
+                    -> Table scan on t  (cost=2.5..2.5 rows=0)
+                        -> Materialize  (cost=0..0 rows=0)
+                            -> Table scan on <temporary>
+                                -> Aggregate using temporary table
+                                    -> Nested loop inner join  (cost=27503 rows=58491)
+                                        -> Nested loop inner join  (cost=7031 rows=58491)
+                                            -> Table scan on l  (cost=0.95 rows=7)
+                                            -> Filter: (v.vendedor_id is not null)  (cost=288 rows=8356)
+                                                -> Index lookup on v using loja_id (loja_id=l.id)  (cost=288 rows=8356)
+                                        -> Single-row index lookup on ve using PRIMARY (id=v.vendedor_id)  (cost=0.25 rows=1)
+
+===== produtos-acima-media-categoria =====
+-> Sort: p.categoria, r.receita DESC
+    -> Stream results  (cost=3.11e+6 rows=2.94e+6)
+        -> Nested loop inner join  (cost=3.11e+6 rows=2.94e+6)
+            -> Nested loop inner join  (cost=23190 rows=50135)
+                -> Filter: (r.produto_id is not null)  (cost=10113..5643 rows=50135)
+                    -> Table scan on r  (cost=10113..10119 rows=299)
+                        -> Materialize  (cost=10113..10113 rows=299)
+                            -> Group aggregate: sum(vendas.valor_total)  (cost=10083 rows=299)
+                                -> Index scan on vendas using produto_id  (cost=5070 rows=50135)
+                -> Filter: (p.categoria is not null)  (cost=0.25 rows=1)
+                    -> Single-row index lookup on p using PRIMARY (id=r.produto_id)  (cost=0.25 rows=1)
+            -> Filter: (r.receita > m.media)  (cost=0.75..44 rows=58.6)
+                -> Index lookup on m using <auto_key0> (categoria=p.categoria)  (cost=0.25..44 rows=176)
+                    -> Materialize  (cost=0..0 rows=0)
+                        -> Table scan on <temporary>
+                            -> Aggregate using temporary table
+                                -> Nested loop inner join  (cost=21535 rows=89700)
+                                    -> Table scan on p2  (cost=31 rows=300)
+                                    -> Index lookup on r2 using <auto_key0> (produto_id=p2.id)  (cost=10113..10155 rows=167)
+                                        -> Materialize  (cost=10113..10113 rows=299)
+                                            -> Group aggregate: sum(vendas.valor_total)  (cost=10083 rows=299)
+                                                -> Index scan on vendas using produto_id  (cost=5070 rows=50135)
+
+===== vendedores-ticket-trimestre =====
+-> Sort: t.faturamento DESC
+    -> Stream results  (cost=792 rows=0)
+        -> Nested loop inner join  (cost=792 rows=0)
+            -> Table scan on ve  (cost=4.45 rows=42)
+            -> Index lookup on t using <auto_key0> (vendedor_id=ve.id)  (cost=0.252..18.9 rows=75)
+                -> Materialize CTE trimestre  (cost=0..0 rows=0)
+                    -> Filter: ((sum(vendas.valor_total) / count(0)) > (select #3))
+                        -> Table scan on <temporary>
+                            -> Aggregate using temporary table
+                                -> Index range scan on vendas using idx_vendas_data_venda over ('2026-04-01 00:00:00' <= data_venda < '2026-07-01 00:00:00'), with index condition: ((vendas.data_venda >= TIMESTAMP'2026-04-01 00:00:00') and (vendas.data_venda < TIMESTAMP'2026-07-01 00:00:00'))  (cost=3376 rows=7502)
+                        -> Select #3 (subquery in condition; run only once)
+                            -> Aggregate: count(0), sum(vendas.valor_total)  (cost=4126 rows=1)
+                                -> Index range scan on vendas using idx_vendas_data_venda over ('2026-04-01 00:00:00' <= data_venda < '2026-07-01 00:00:00'), with index condition: ((vendas.data_venda >= TIMESTAMP'2026-04-01 00:00:00') and (vendas.data_venda < TIMESTAMP'2026-07-01 00:00:00'))  (cost=3376 rows=7502)
+
+===== produtos-vendedores-distintos-mes =====
+-> Group aggregate: count(distinct vendas.produto_id), count(distinct vendas.vendedor_id)  (cost=10083 rows=224)
+    -> Sort: mes  (cost=5070 rows=50135)
+        -> Table scan on vendas  (cost=5070 rows=50135)
+
+===== vendas-faixa-valor =====
+-> Sort: l.nome
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Nested loop inner join  (cost=7031 rows=58491)
+                -> Table scan on l  (cost=0.95 rows=7)
+                -> Index lookup on v using loja_id (loja_id=l.id)  (cost=288 rows=8356)
+

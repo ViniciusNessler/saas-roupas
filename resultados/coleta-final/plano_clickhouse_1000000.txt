@@ -1,0 +1,608 @@
+===== faturamento-loja-mes =====
+Output: nome, formatDateTime(data_venda, '%Y-%m'), sum(valor_total), count()
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: formatDateTime(data_venda, '%Y-%m') DESC, sum(valor_total) DESC
+└──Aggregating
+   │  Keys: nome, formatDateTime(data_venda, '%Y-%m')
+   │  Aggregates: sum(valor_total), count()
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[1009939] ⋈ l[7]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 1009939
+      │  Join conditions: loja_id = id
+      │  Output:
+      │    Left:  data_venda, valor_total
+      │    Right: nome
+      ├──ReadFromMergeTree (saas_roupas.vendas)
+      │     Read type: Default
+      │     Parts: 1 | Granules: 124
+      │     Output: loja_id, data_venda, valor_total
+      │     Runtime filters: RF1(loja_id, id from saas_roupas.lojas)
+      │     Indexes:
+      │       PrimaryKey
+      │         Condition: true
+      │         Parts: 1/1
+      │         Granules: 124/124
+      │       Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.lojas
+         └──ReadFromMergeTree (saas_roupas.lojas)
+               Read type: Default
+               Parts: 1 | Granules: 1
+               Output: nome, id
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 1/1
+                   Granules: 1/1
+                 Ranges: 1
+
+===== top-produtos =====
+Output: nome, categoria, sum(quantidade), sum(valor_total)
+
+Limit (preliminary LIMIT)
+│  Limit 10
+│  Offset 0
+└──Sorting (Sorting for ORDER BY)
+   │  Sort description: sum(quantidade) DESC
+   │  Limit 10
+   └──Aggregating
+      │  Keys: id, nome, categoria
+      │  Aggregates: sum(quantidade), sum(valor_total)
+      │  Skip merging: 0
+      └──Join (JOIN FillRightFirst)
+         │  v[1009939] ⋈ p[300]
+         │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+         │  Result rows: 1023586
+         │  Join conditions: produto_id = id
+         │  Output:
+         │    Left:  quantidade, valor_total
+         │    Right: id, nome, categoria
+         ├──ReadFromMergeTree (saas_roupas.vendas)
+         │     Read type: Default
+         │     Parts: 1 | Granules: 124
+         │     Output: produto_id, quantidade, valor_total
+         │     Runtime filters: RF1(produto_id, id from saas_roupas.produtos)
+         │     Indexes:
+         │       PrimaryKey
+         │         Condition: true
+         │         Parts: 1/1
+         │         Granules: 124/124
+         │       Ranges: 1
+         └──BuildRuntimeFilter (Build runtime join filter on id)
+            │  Filter id: RF1
+            │  Source table: saas_roupas.produtos
+            └──ReadFromMergeTree (saas_roupas.produtos)
+                  Read type: Default
+                  Parts: 1 | Granules: 1
+                  Output: nome, categoria, id
+                  Indexes:
+                    PrimaryKey
+                      Condition: true
+                      Parts: 1/1
+                      Granules: 1/1
+                    Ranges: 1
+
+===== desempenho-vendedores =====
+Output: nome, nome, count(), sum(valor_total)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: sum(valor_total) DESC
+└──Aggregating
+   │  Keys: id, nome, nome
+   │  Aggregates: count(), sum(valor_total)
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[1009939] ⋈ ve[42] ⋈ l[7]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 1009937
+      │  Join conditions: loja_id = id
+      │  Output:
+      │    Left:  valor_total, nome, id
+      │    Right: nome
+      ├──Join (JOIN FillRightFirst)
+      │  │  v[1009939] ⋈ ve[42]
+      │  │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  │  Result rows: 1009938
+      │  │  Join conditions: vendedor_id = id
+      │  │  Output:
+      │  │    Left:  valor_total, loja_id
+      │  │    Right: id, nome
+      │  ├──ReadFromMergeTree (saas_roupas.vendas)
+      │  │     Read type: Default
+      │  │     Parts: 1 | Granules: 124
+      │  │     Output: vendedor_id, loja_id, valor_total
+      │  │     Runtime filters: RF1(loja_id, id from saas_roupas.lojas) AND RF2(vendedor_id, id from saas_roupas.vendedores)
+      │  │     Indexes:
+      │  │       PrimaryKey
+      │  │         Condition: true
+      │  │         Parts: 1/1
+      │  │         Granules: 124/124
+      │  │       Ranges: 1
+      │  └──BuildRuntimeFilter (Build runtime join filter on id)
+      │     │  Filter id: RF2
+      │     │  Source table: saas_roupas.vendedores
+      │     └──ReadFromMergeTree (saas_roupas.vendedores)
+      │           Read type: Default
+      │           Parts: 1 | Granules: 1
+      │           Output: nome, id
+      │           Indexes:
+      │             PrimaryKey
+      │               Condition: true
+      │               Parts: 1/1
+      │               Granules: 1/1
+      │             Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.lojas
+         └──ReadFromMergeTree (saas_roupas.lojas)
+               Read type: Default
+               Parts: 1 | Granules: 1
+               Output: nome, id
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 1/1
+                   Granules: 1/1
+                 Ranges: 1
+
+===== giro-estoque =====
+Output: nome, nome, quantidade, coalesce(sum(quantidade), 0), if(quantidade > 0, round(coalesce(sum(quantidade), 0) / quantidade, 2), NULL)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: if(quantidade > 0, round(coalesce(sum(quantidade), 0) / quantidade, 2), NULL) DESC
+└──Aggregating
+   │  Keys: id, nome, nome, quantidade
+   │  Aggregates: sum(quantidade)
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[1009939] ⟖ (e[2100] ⋈ l[7] ⋈ p[300])
+      │  Type: right | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 7260642
+      │  Join conditions: produto_id = produto_id AND loja_id = loja_id
+      │  Output:
+      │    Left:  quantidade
+      │    Right: quantidade, id, nome, nome
+      ├──ReadFromMergeTree (saas_roupas.vendas)
+      │     Read type: Default
+      │     Parts: 1 | Granules: 124
+      │     Output: produto_id, loja_id, quantidade
+      │     Runtime filters: RF4(loja_id, loja_id) AND RF3(produto_id, produto_id)
+      │     Indexes:
+      │       PrimaryKey
+      │         Condition: true
+      │         Parts: 1/1
+      │         Granules: 124/124
+      │       Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on loja_id)
+         │  Filter id: RF4
+         └──BuildRuntimeFilter (Build runtime join filter on produto_id)
+            │  Filter id: RF3
+            └──Join (JOIN FillRightFirst)
+               │  e[2100] ⋈ l[7] ⋈ p[300]
+               │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+               │  Result rows: 2128
+               │  Join conditions: produto_id = id
+               │  Output:
+               │    Left:  produto_id, quantidade, loja_id, id, nome
+               │    Right: nome
+               ├──Join (JOIN FillRightFirst)
+               │  │  e[2100] ⋈ l[7]
+               │  │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+               │  │  Result rows: 2100
+               │  │  Join conditions: loja_id = id
+               │  │  Output:
+               │  │    Left:  loja_id, quantidade, produto_id, id
+               │  │    Right: nome
+               │  ├──ReadFromMergeTree (saas_roupas.estoque)
+               │  │     Read type: Default
+               │  │     Parts: 1 | Granules: 1
+               │  │     Output: produto_id, loja_id, quantidade, id
+               │  │     Runtime filters: RF1(produto_id, id from saas_roupas.produtos) AND RF2(loja_id, id from saas_roupas.lojas)
+               │  │     Indexes:
+               │  │       PrimaryKey
+               │  │         Condition: true
+               │  │         Parts: 1/1
+               │  │         Granules: 1/1
+               │  │       Ranges: 1
+               │  └──BuildRuntimeFilter (Build runtime join filter on id)
+               │     │  Filter id: RF2
+               │     │  Source table: saas_roupas.lojas
+               │     └──ReadFromMergeTree (saas_roupas.lojas)
+               │           Read type: Default
+               │           Parts: 1 | Granules: 1
+               │           Output: nome, id
+               │           Indexes:
+               │             PrimaryKey
+               │               Condition: true
+               │               Parts: 1/1
+               │               Granules: 1/1
+               │             Ranges: 1
+               └──BuildRuntimeFilter (Build runtime join filter on id)
+                  │  Filter id: RF1
+                  │  Source table: saas_roupas.produtos
+                  └──ReadFromMergeTree (saas_roupas.produtos)
+                        Read type: Default
+                        Parts: 1 | Granules: 1
+                        Output: nome, id
+                        Indexes:
+                          PrimaryKey
+                            Condition: true
+                            Parts: 1/1
+                            Granules: 1/1
+                          Ranges: 1
+
+===== faturamento-categoria =====
+Output: categoria, sum(valor_total), count()
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: sum(valor_total) DESC
+└──Aggregating
+   │  Keys: categoria
+   │  Aggregates: sum(valor_total), count()
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[1009939] ⋈ p[300]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 1023586
+      │  Join conditions: produto_id = id
+      │  Output:
+      │    Left:  valor_total
+      │    Right: categoria
+      ├──ReadFromMergeTree (saas_roupas.vendas)
+      │     Read type: Default
+      │     Parts: 1 | Granules: 124
+      │     Output: produto_id, valor_total
+      │     Runtime filters: RF1(produto_id, id from saas_roupas.produtos)
+      │     Indexes:
+      │       PrimaryKey
+      │         Condition: true
+      │         Parts: 1/1
+      │         Granules: 124/124
+      │       Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.produtos
+         └──ReadFromMergeTree (saas_roupas.produtos)
+               Read type: Default
+               Parts: 1 | Granules: 1
+               Output: categoria, id
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 1/1
+                   Granules: 1/1
+                 Ranges: 1
+
+===== evolucao-vendas =====
+Output: formatDateTime(data_venda, '%Y-%m-%d'), count(), sum(valor_total)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: formatDateTime(data_venda, '%Y-%m-%d') ASC
+└──Aggregating
+   │  Keys: formatDateTime(data_venda, '%Y-%m-%d')
+   │  Aggregates: count(), sum(valor_total)
+   │  Skip merging: 0
+   └──ReadFromMergeTree (saas_roupas.vendas)
+         Read type: Default
+         Parts: 1 | Granules: 124
+         Output: data_venda, valor_total
+         Indexes:
+           PrimaryKey
+             Condition: true
+             Parts: 1/1
+             Granules: 124/124
+           Ranges: 1
+
+===== faturamento-loja-ultimo-mes =====
+Output: nome, sum(valor_total), count()
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: sum(valor_total) DESC
+└──Aggregating
+   │  Keys: nome
+   │  Aggregates: sum(valor_total), count()
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[41359] ⋈ l[7]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 41358
+      │  Join conditions: loja_id = id
+      │  Output:
+      │    Left:  valor_total
+      │    Right: nome
+      ├──ReadFromMergeTree (saas_roupas.vendas)
+      │     Read type: Default
+      │     Parts: 1 | Granules: 7
+      │     Output: loja_id, valor_total
+      │     Prewhere filter
+      │     Prewhere filter column:  data_venda < '2026-07-01 00:00:00' AND data_venda >= '2026-06-01 00:00:00'
+      │     Runtime filters: RF1(loja_id, id from saas_roupas.lojas)
+      │     Indexes:
+      │       PrimaryKey
+      │         Keys:
+      │           data_venda
+      │         Condition: and((data_venda in (-Inf, 1782863999]), (data_venda in [1780272000, +Inf)))
+      │         Parts: 1/1
+      │         Granules: 7/124
+      │         Search Algorithm: binary search
+      │       Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.lojas
+         └──ReadFromMergeTree (saas_roupas.lojas)
+               Read type: Default
+               Parts: 1 | Granules: 1
+               Output: nome, id
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 1/1
+                   Granules: 1/1
+                 Ranges: 1
+
+===== ranking-vendedores-loja =====
+Output: nome, nome, sum(valor_total), RANK() OVER (PARTITION BY nome ORDER BY sum(valor_total) DESC)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: nome ASC, RANK() OVER (PARTITION BY nome ORDER BY sum(valor_total) DESC) ASC
+└──Window (Window step for window 'PARTITION BY loja ORDER BY faturamento DESC')
+   │  Window: (PARTITION BY nome ORDER BY sum(valor_total) DESC)
+   │  Functions: RANK() OVER (PARTITION BY nome ORDER BY sum(valor_total) DESC)
+   │             RANK() OVER (PARTITION BY nome ORDER BY sum(valor_total) DESC)
+   └──Sorting (Sorting for window 'PARTITION BY loja ORDER BY faturamento DESC')
+      │  Sort description: nome ASC, sum(valor_total) DESC
+      └──Aggregating
+         │  Keys: nome, id, nome
+         │  Aggregates: sum(valor_total)
+         │  Skip merging: 0
+         └──Join (JOIN FillRightFirst)
+            │  v[1009939] ⋈ ve[42] ⋈ l[7]
+            │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+            │  Result rows: 1009937
+            │  Join conditions: loja_id = id
+            │  Output:
+            │    Left:  valor_total, nome, id
+            │    Right: nome
+            ├──Join (JOIN FillRightFirst)
+            │  │  v[1009939] ⋈ ve[42]
+            │  │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+            │  │  Result rows: 1009938
+            │  │  Join conditions: vendedor_id = id
+            │  │  Output:
+            │  │    Left:  valor_total, loja_id
+            │  │    Right: id, nome
+            │  ├──ReadFromMergeTree (saas_roupas.vendas)
+            │  │     Read type: Default
+            │  │     Parts: 1 | Granules: 124
+            │  │     Output: vendedor_id, loja_id, valor_total
+            │  │     Runtime filters: RF1(loja_id, id from saas_roupas.lojas) AND RF2(vendedor_id, id from saas_roupas.vendedores)
+            │  │     Indexes:
+            │  │       PrimaryKey
+            │  │         Condition: true
+            │  │         Parts: 1/1
+            │  │         Granules: 124/124
+            │  │       Ranges: 1
+            │  └──BuildRuntimeFilter (Build runtime join filter on id)
+            │     │  Filter id: RF2
+            │     │  Source table: saas_roupas.vendedores
+            │     └──ReadFromMergeTree (saas_roupas.vendedores)
+            │           Read type: Default
+            │           Parts: 1 | Granules: 1
+            │           Output: nome, id
+            │           Indexes:
+            │             PrimaryKey
+            │               Condition: true
+            │               Parts: 1/1
+            │               Granules: 1/1
+            │             Ranges: 1
+            └──BuildRuntimeFilter (Build runtime join filter on id)
+               │  Filter id: RF1
+               │  Source table: saas_roupas.lojas
+               └──ReadFromMergeTree (saas_roupas.lojas)
+                     Read type: Default
+                     Parts: 1 | Granules: 1
+                     Output: nome, id
+                     Indexes:
+                       PrimaryKey
+                         Condition: true
+                         Parts: 1/1
+                         Granules: 1/1
+                       Ranges: 1
+
+===== produtos-acima-media-categoria =====
+Output: nome, categoria, sum(valor_total)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: categoria ASC, sum(valor_total) DESC
+└──Filter
+   │  Filter column: sum(valor_total) > avg(sum(valor_total))
+   └──Join (JOIN FillRightFirst)
+      │  p[300] ⋈ m[no_stats~?] ⋈ r[296]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Join conditions: id = produto_id
+      │  Output:
+      │    Left:  nome, categoria, media
+      │    Right: receita
+      ├──Join (JOIN FillRightFirst)
+      │  │  p[300] ⋈ m[no_stats~?]
+      │  │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(ConcurrentHashJoin)
+      │  │  Join conditions: categoria = categoria
+      │  │  Output:
+      │  │    Left:  categoria, nome, id
+      │  │    Right: media
+      │  ├──ReadFromMergeTree (saas_roupas.produtos)
+      │  │     Read type: Default
+      │  │     Parts: 1 | Granules: 1
+      │  │     Output: id, nome, categoria
+      │  │     Runtime filters: RF1(id, produto_id from saas_roupas.vendas)
+      │  │     Indexes:
+      │  │       PrimaryKey
+      │  │         Condition: true
+      │  │         Parts: 1/1
+      │  │         Granules: 1/1
+      │  │       Ranges: 1
+      │  └──Aggregating
+      │     │  Keys: categoria
+      │     │  Aggregates: avg(sum(valor_total))
+      │     │  Skip merging: 0
+      │     └──Join (JOIN FillRightFirst)
+      │        │  p2[300] ⋈ r2[296]
+      │        │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │        │  Result rows: 300
+      │        │  Join conditions: id = produto_id
+      │        │  Output:
+      │        │    Left:  categoria
+      │        │    Right: receita
+      │        ├──ReadFromMergeTree (saas_roupas.produtos)
+      │        │     Read type: Default
+      │        │     Parts: 1 | Granules: 1
+      │        │     Output: categoria, id
+      │        │     Indexes:
+      │        │       PrimaryKey
+      │        │         Condition: true
+      │        │         Parts: 1/1
+      │        │         Granules: 1/1
+      │        │       Ranges: 1
+      │        └──Aggregating
+      │           │  Keys: produto_id
+      │           │  Aggregates: sum(valor_total)
+      │           │  Skip merging: 0
+      │           └──ReadFromMergeTree (saas_roupas.vendas)
+      │                 Read type: Default
+      │                 Parts: 1 | Granules: 124
+      │                 Output: produto_id, valor_total
+      │                 Indexes:
+      │                   PrimaryKey
+      │                     Condition: true
+      │                     Parts: 1/1
+      │                     Granules: 124/124
+      │                   Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on produto_id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.vendas
+         └──Aggregating
+            │  Keys: produto_id
+            │  Aggregates: sum(valor_total)
+            │  Skip merging: 0
+            └──ReadFromMergeTree (saas_roupas.vendas)
+                  Read type: Default
+                  Parts: 1 | Granules: 124
+                  Output: produto_id, valor_total
+                  Indexes:
+                    PrimaryKey
+                      Condition: true
+                      Parts: 1/1
+                      Granules: 124/124
+                    Ranges: 1
+
+===== vendedores-ticket-trimestre =====
+Output: nome, count(), sum(valor_total)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: sum(valor_total) DESC
+└──Join (JOIN FillRightFirst)
+   │  t[42] ⋈ ve[42]
+   │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+   │  Result rows: 42
+   │  Join conditions: vendedor_id = id
+   │  Output:
+   │    Left:  qtd_vendas, faturamento
+   │    Right: nome
+   ├──Filter (HAVING)
+   │  │  Filter column: sum(valor_total) / count() > '263.35'
+   │  └──Aggregating
+   │     │  Keys: vendedor_id
+   │     │  Aggregates: count(), sum(valor_total)
+   │     │  Skip merging: 0
+   │     └──ReadFromMergeTree (saas_roupas.vendas)
+   │           Read type: Default
+   │           Parts: 1 | Granules: 19
+   │           Output: vendedor_id, valor_total
+   │           Prewhere filter
+   │           Prewhere filter column:  data_venda < '2026-07-01 00:00:00' AND data_venda >= '2026-04-01 00:00:00'
+   │           Indexes:
+   │             PrimaryKey
+   │               Keys:
+   │                 data_venda
+   │               Condition: and((data_venda in (-Inf, 1782863999]), (data_venda in [1775001600, +Inf)))
+   │               Parts: 1/1
+   │               Granules: 19/124
+   │               Search Algorithm: binary search
+   │             Ranges: 1
+   └──ReadFromMergeTree (saas_roupas.vendedores)
+         Read type: Default
+         Parts: 1 | Granules: 1
+         Output: nome, id
+         Indexes:
+           PrimaryKey
+             Condition: true
+             Parts: 1/1
+             Granules: 1/1
+           Ranges: 1
+
+===== produtos-vendedores-distintos-mes =====
+Output: formatDateTime(data_venda, '%Y-%m'), uniqExact(produto_id), uniqExact(vendedor_id)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: formatDateTime(data_venda, '%Y-%m') ASC
+└──Aggregating
+   │  Keys: formatDateTime(data_venda, '%Y-%m')
+   │  Aggregates: uniqExact(produto_id), uniqExact(vendedor_id)
+   │  Skip merging: 0
+   └──ReadFromMergeTree (saas_roupas.vendas)
+         Read type: Default
+         Parts: 1 | Granules: 124
+         Output: data_venda, produto_id, vendedor_id
+         Indexes:
+           PrimaryKey
+             Condition: true
+             Parts: 1/1
+             Granules: 124/124
+           Ranges: 1
+
+===== vendas-faixa-valor =====
+Output: nome, countIf(valor_total < 150), countIf(valor_total >= 150 AND valor_total < 400), countIf(valor_total >= 400)
+
+Sorting (Sorting for ORDER BY)
+│  Sort description: nome ASC
+└──Aggregating
+   │  Keys: nome
+   │  Aggregates: countIf(valor_total < 150), countIf(valor_total >= 150 AND valor_total < 400), countIf(valor_total >= 400)
+   │  Skip merging: 0
+   └──Join (JOIN FillRightFirst)
+      │  v[1009939] ⋈ l[7]
+      │  Type: inner | Strictness: all | Algorithm: SpillingHashJoin(HashJoin)
+      │  Result rows: 1009939
+      │  Join conditions: loja_id = id
+      │  Output:
+      │    Left:  valor_total
+      │    Right: nome
+      ├──ReadFromMergeTree (saas_roupas.vendas)
+      │     Read type: Default
+      │     Parts: 1 | Granules: 124
+      │     Output: loja_id, valor_total
+      │     Runtime filters: RF1(loja_id, id from saas_roupas.lojas)
+      │     Indexes:
+      │       PrimaryKey
+      │         Condition: true
+      │         Parts: 1/1
+      │         Granules: 124/124
+      │       Ranges: 1
+      └──BuildRuntimeFilter (Build runtime join filter on id)
+         │  Filter id: RF1
+         │  Source table: saas_roupas.lojas
+         └──ReadFromMergeTree (saas_roupas.lojas)
+               Read type: Default
+               Parts: 1 | Granules: 1
+               Output: nome, id
+               Indexes:
+                 PrimaryKey
+                   Condition: true
+                   Parts: 1/1
+                   Granules: 1/1
+                 Ranges: 1
+

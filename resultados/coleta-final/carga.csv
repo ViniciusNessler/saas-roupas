@@ -1,0 +1,9 @@
+volume,db,segundos_seed
+50000,mysql,2.3
+50000,clickhouse,0.8
+250000,clickhouse,2.1
+250000,mysql,9.0
+1000000,mysql,35.5
+1000000,clickhouse,6.7
+5000000,clickhouse,32.7
+5000000,mysql,185.0

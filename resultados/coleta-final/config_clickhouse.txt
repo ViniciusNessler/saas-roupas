@@ -1,0 +1,14 @@
+container: mem_limit=8589934592 nano_cpus=4000000000
+Row 1:
+──────
+versao: 26.8.36.3
+   ┌─name─────────────────────────────────┬─value──────┐
+1. │ max_server_memory_usage              │ 7730941132 │
+2. │ max_server_memory_usage_to_ram_ratio │ 0.9        │
+   └──────────────────────────────────────┴────────────┘
+   ┌─name─────────────────────┬─value───┐
+1. │ max_threads              │ auto(4) │
+2. │ mutations_sync           │ 0       │
+3. │ lightweight_deletes_sync │ 2       │
+4. │ use_query_cache          │ 0       │
+   └──────────────────────────┴─────────┘

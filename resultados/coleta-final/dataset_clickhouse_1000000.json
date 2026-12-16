@@ -1,0 +1,14 @@
+{
+  "adapter": "clickhouse",
+  "volume": 1000000,
+  "vendas": 1009939,
+  "max_id": 1009939,
+  "soma_valor_total": "267318226.98",
+  "soma_quantidade": "2222824",
+  "primeira_venda": "2024-07-01 09:02:26",
+  "ultima_venda": "2026-06-30 20:59:30",
+  "lojas": 7,
+  "vendedores": 42,
+  "produtos": 300,
+  "estoque": 2100
+}

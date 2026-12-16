@@ -1,0 +1,7 @@
+container: mem_limit=8589934592 nano_cpus=4000000000
+*************************** 1. row ***************************
+                 versao: 8.4.13
+         buffer_pool_MB: 5120.00000000
+flush_log_at_trx_commit: 1
+                log_bin: 1
+            sync_binlog: 1

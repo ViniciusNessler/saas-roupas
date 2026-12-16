@@ -1,0 +1,13 @@
+data (UTC): Thu Nov 26 12:58:55 UTC 2026
+VOLUMES=50000 250000 1000000 5000000 REPS=30 WARM=3
+maquina: n/d | 4 vCPU | RAM 15Gi
+CPU(s):                                  4
+Model name:                              AMD EPYC 7763 64-Core Processor
+Thread(s) per core:                      2
+Linux codespaces-f8c670 6.8.0-1070-azure #78~22.04.1-Ubuntu SMP Thu Sep 24 18:46:45 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Docker version 29.8.0-1, build 88096ef00576baf72a9cb45caa45c0544c40e0a7
+Docker Compose version v5.5.1
+node v24.21.0
+imagens:
+mysql:8.4.13
+clickhouse/clickhouse-server:26.8.36.3
